@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlmacenaPro — Modelo 4+1 Vistas</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --purple:    #7B5EA7;
+  --teal:      #2A9D8F;
+  --amber:     #E9A830;
+  --red:       #E63946;
+  --blue:      #3A6FD8;
+  --dark:      #1A1F2E;
+  --dark2:     #252C3E;
+  --slate:     #F0F1F5;
+  --card-bg:   #FFFFFF;
+  --border:    #E2E4EC;
+  --text:      #1A1F2E;
+  --muted:     #6B7280;
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: #E8E9EF;
+  color: var(--text);
+  padding: 0;
+  margin: 0;
+}
+
+/* ── PORTADA ── */
+.cover {
+  background: var(--dark);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cover::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--purple), var(--teal), var(--amber), var(--red), var(--blue));
+}
+.cover h1 { font-size: clamp(2.2rem, 5vw, 3.8rem); font-weight: 800; color: #fff; line-height: 1.15; margin-bottom: 0.5rem; }
+.cover h1 span { color: #F87171; }
+.cover .subtitle-box {
+  background: #2D3450;
+  border: 1px solid #3D4570;
+  color: #CBD5E1;
+  font-size: 1.05rem;
+  padding: 0.75rem 2rem;
+  border-radius: 4px;
+  margin: 1.5rem 0 2.5rem;
+  max-width: 600px;
+}
+.cover-pills { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-bottom: 3rem; }
+.pill {
+  padding: 0.7rem 1.8rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+  border-radius: 4px;
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.pill:hover { opacity: 0.88; transform: translateY(-2px); }
+.pill-purple { background: var(--purple); }
+.pill-teal   { background: var(--teal); }
+.pill-amber  { background: var(--amber); }
+.pill-red    { background: var(--red); }
+.pill-blue   { background: var(--blue); }
+.cover-meta { font-size: 13px; color: #64748B; }
+.cover-meta span { margin: 0 0.75rem; }
+
+/* ── NAV ── */
+.nav-bar {
+  background: var(--dark2);
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  border-bottom: 3px solid transparent;
+}
+.nav-bar::-webkit-scrollbar { display: none; }
+.nav-btn {
+  padding: 0.85rem 1.4rem;
+  font-size: 13px;
+  font-weight: 700;
+  color: #94A3B8;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -3px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.nav-btn:hover { color: #fff; }
+.nav-btn.active { color: #fff; }
+.nav-btn.active.v-purple { border-color: var(--purple); }
+.nav-btn.active.v-teal   { border-color: var(--teal); }
+.nav-btn.active.v-amber  { border-color: var(--amber); }
+.nav-btn.active.v-red    { border-color: var(--red); }
+.nav-btn.active.v-blue   { border-color: var(--blue); }
+
+/* ── SLIDES ── */
+.slides { max-width: 1200px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+.slide { display: none; }
+.slide.active { display: block; }
+
+/* Slide header bar */
+.slide-header {
+  padding: 1.1rem 1.8rem;
+  margin-bottom: 1.5rem;
+  border-radius: 6px 6px 0 0;
+}
+.slide-header h2 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+
+/* Two-column layout */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+@media (max-width: 768px) {
+  .two-col { grid-template-columns: 1fr; }
+}
+
+/* LEFT COLUMN — info cards */
+.info-stack { display: flex; flex-direction: column; gap: 0.875rem; }
+.info-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 1rem 1.1rem 1rem 1.4rem;
+  position: relative;
+}
+.info-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  border-radius: 6px 0 0 6px;
+}
+.info-card .label {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.info-card p {
+  font-size: 13.5px;
+  color: #4B5563;
+  line-height: 1.6;
+}
+
+/* RIGHT COLUMN — diagram box */
+.diagram-box {
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+}
+.diagram-header {
+  padding: 0.8rem 1.25rem;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+  text-align: center;
+}
+.diagram-body {
+  padding: 1.5rem;
+  background: #FAFBFC;
+}
+
+/* ──────────────────────────────
+   VISTA LÓGICA — Diagrama de Módulos (clases UML style)
+   ────────────────────────────── */
+.uml-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.uml-class {
+  border: 1.5px solid;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #fff;
+}
+.uml-class-header {
+  padding: 7px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+.uml-class-body {
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #4B5563;
+  line-height: 1.8;
+  border-top: 1.5px solid;
+}
+.uml-class-body span {
+  display: block;
+}
+
+/* ──────────────────────────────
+   VISTA PROCESOS — Flujo vertical
+   ────────────────────────────── */
+.proc-flow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.proc-node {
+  border: 2px solid;
+  background: #fff;
+  border-radius: 4px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  width: 100%;
+  max-width: 320px;
+}
+.proc-arrow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 320px;
+  padding: 2px 0;
+}
+.proc-arrow-line {
+  flex: 1;
+  height: 1px;
+  background: #CBD5E1;
+  position: relative;
+}
+.proc-arrow-line::after {
+  content: '';
+  position: absolute;
+  right: -1px; top: -4px;
+  border-left: 8px solid #CBD5E1;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+.proc-connector {
+  width: 2px;
+  height: 28px;
+  background: #CBD5E1;
+  margin: 0 auto;
+  position: relative;
+}
+.proc-connector::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: -4px;
+  border-top: 7px solid #CBD5E1;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+}
+.proc-label {
+  font-size: 11.5px;
+  color: #94A3B8;
+  font-style: italic;
+  text-align: right;
+  padding-right: 4px;
+}
+
+/* ──────────────────────────────
+   VISTA DESARROLLO — Capas
+   ────────────────────────────── */
+.layer-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.layer {
+  padding: 14px 20px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 700;
+  border: 1px solid rgba(0,0,0,0.08);
+}
+.layer-note {
+  font-size: 12px;
+  font-style: italic;
+  color: #6B7280;
+  text-align: center;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #E2E4EC;
+}
+
+/* ──────────────────────────────
+   VISTA FÍSICA — Nodos deployment
+   ────────────────────────────── */
+.deploy-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.deploy-row {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  width: 100%;
+}
+.deploy-node {
+  border: 2px solid;
+  border-radius: 4px;
+  flex: 1;
+  overflow: hidden;
+  background: #fff;
+  max-width: 200px;
+}
+.deploy-node-header {
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+}
+.deploy-node-sub {
+  padding: 6px 12px;
+  font-size: 11.5px;
+  color: #6B7280;
+  text-align: center;
+  background: #FAFAFA;
+}
+.deploy-connector {
+  width: 2px;
+  height: 22px;
+  background: #CBD5E1;
+  margin: 0 auto;
+  position: relative;
+}
+.deploy-connector::after {
+  content: '';
+  position: absolute;
+  bottom: -5px; left: -4px;
+  border-top: 6px solid #CBD5E1;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+}
+.deploy-connector-wide {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+}
+.internet-label {
+  font-size: 12px;
+  font-style: italic;
+  color: #94A3B8;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+/* ──────────────────────────────
+   VISTA ESCENARIOS — Steps numbered
+   ────────────────────────────── */
+.scenario-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.scenario-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.step-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.step-text {
+  font-size: 13.5px;
+  color: #374151;
+  line-height: 1.5;
+  padding: 5px 0;
+}
+.step-connector {
+  width: 2px;
+  height: 16px;
+  background: #CBD5E1;
+  margin-left: 15px;
+}
+
+/* ──────────────────────────────
+   COLOR HELPERS
+   ────────────────────────────── */
+.c-purple { color: var(--purple); }
+.c-teal   { color: var(--teal); }
+.c-amber  { color: var(--amber); }
+.c-red    { color: var(--red); }
+.c-blue   { color: var(--blue); }
+
+.bg-purple { background: var(--purple); }
+.bg-teal   { background: var(--teal); }
+.bg-amber  { background: var(--amber); }
+.bg-red    { background: var(--red); }
+.bg-blue   { background: var(--blue); }
+
+.border-purple { border-color: var(--purple); }
+.border-teal   { border-color: var(--teal); }
+.border-amber  { border-color: var(--amber); }
+.border-red    { border-color: var(--red); }
+.border-blue   { border-color: var(--blue); }
+
+.fill-purple { background: #EDE9F6; }
+.fill-teal   { background: #E6F5F3; }
+.fill-amber  { background: #FDF5E0; }
+.fill-red    { background: #FDECEE; }
+.fill-blue   { background: #EAF0FB; }
+
+/* Slide headers by color */
+.hdr-purple { background: var(--purple); }
+.hdr-teal   { background: var(--teal); }
+.hdr-amber  { background: var(--amber); }
+.hdr-red    { background: var(--red); }
+.hdr-blue   { background: var(--blue); }
+
+/* OVERVIEW SLIDE */
+.overview-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+.overview-center {
+  grid-row: 1 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.overview-card {
+  border-radius: 6px;
+  padding: 1.5rem;
+  color: #fff;
+}
+.overview-card h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: 0.5rem; }
+.overview-card p  { font-size: 13px; opacity: 0.88; }
+.overview-circle {
+  width: 130px; height: 130px;
+  border-radius: 50%;
+  background: var(--blue);
+  border: 3px solid #6B9FE8;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.overview-label {
+  font-size: 12px;
+  font-style: italic;
+  color: #94A3B8;
+  text-align: center;
+  margin-bottom: 6px;
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ PORTADA ═══════════ -->
+<div class="cover" id="top">
+  <h1>Modelo de Arquitectura<br><span>"4+1" Vistas</span></h1>
+  <div class="subtitle-box">AlmacenaPro — Sistema de gestión de bodegas y arriendos de espacios físicos</div>
+  <div class="cover-pills">
+    <button class="pill pill-purple" onclick="showSlide('logica')">Lógica</button>
+    <button class="pill pill-teal"   onclick="showSlide('procesos')">Procesos</button>
+    <button class="pill pill-amber"  onclick="showSlide('desarrollo')">Desarrollo</button>
+    <button class="pill pill-red"    onclick="showSlide('fisica')">Física</button>
+    <button class="pill pill-blue"   onclick="showSlide('escenarios')">Escenarios</button>
+  </div>
+  <div class="cover-meta">
+    <span>Daniel Villamizar</span>·<span>Renato Uribe</span>·<span>Yonathan Machado</span>
+    <span style="margin-left:1.5rem">26/03/2026</span>
+  </div>
+</div>
+
+<!-- ═══════════ NAV ═══════════ -->
+<div class="nav-bar">
+  <button class="nav-btn v-purple" onclick="showSlide('overview')">Resumen</button>
+  <button class="nav-btn v-purple" id="btn-logica"     onclick="showSlide('logica')">Vista Lógica</button>
+  <button class="nav-btn v-teal"   id="btn-procesos"   onclick="showSlide('procesos')">Vista de Procesos</button>
+  <button class="nav-btn v-amber"  id="btn-desarrollo" onclick="showSlide('desarrollo')">Vista de Desarrollo</button>
+  <button class="nav-btn v-red"    id="btn-fisica"     onclick="showSlide('fisica')">Vista Física</button>
+  <button class="nav-btn v-blue"   id="btn-escenarios" onclick="showSlide('escenarios')">Escenarios (+1)</button>
+</div>
+
+<div class="slides">
+
+  <!-- ═══════════ OVERVIEW ═══════════ -->
+  <div id="slide-overview" class="slide">
+    <div class="slide-header" style="background:var(--dark2);">
+      <h2>El Modelo "4+1" Vistas — AlmacenaPro</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:auto auto;gap:1.25rem;align-items:center;">
+      <div>
+        <div class="overview-label">Usuarios Finales / Analistas</div>
+        <div class="overview-card bg-purple">
+          <h3>Vista Lógica</h3>
+          <p>¿Qué hace el sistema?</p>
+        </div>
+      </div>
+      <div style="grid-row:1/3;display:flex;align-items:center;justify-content:center;">
+        <div class="overview-circle">Escenarios<br>(+1)</div>
+      </div>
+      <div>
+        <div class="overview-label">Programadores</div>
+        <div class="overview-card bg-amber">
+          <h3>Vista de Desarrollo</h3>
+          <p>¿Cómo se organiza el código?</p>
+        </div>
+      </div>
+      <div>
+        <div class="overview-label" style="margin-top:1rem">Integradores / Performance</div>
+        <div class="overview-card bg-teal">
+          <h3>Vista de Procesos</h3>
+          <p>¿Cómo se ejecuta?</p>
+        </div>
+      </div>
+      <div><!-- center spacer --></div>
+      <div>
+        <div class="overview-label" style="margin-top:1rem">Ingenieros de Sistemas</div>
+        <div class="overview-card bg-red">
+          <h3>Vista Física</h3>
+          <p>¿Dónde se despliega?</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ VISTA LÓGICA ═══════════ -->
+  <div id="slide-logica" class="slide">
+    <div class="slide-header hdr-purple">
+      <h2>Vista 1/4 — Vista Lógica</h2>
+    </div>
+    <div class="two-col">
+      <!-- LEFT -->
+      <div class="info-stack">
+        <div class="info-card">
+          <div class="c-purple" style="font-size:13px;font-weight:700;margin-bottom:6px">¿Qué muestra?</div>
+          <p>Los módulos principales del sistema, sus responsabilidades y las abstracciones clave del dominio: clientes, infraestructura, arriendos, inventario y más.</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--purple);border-radius:6px 0 0 6px;"></div>
+        </div>
+        <div class="info-card">
+          <div class="c-purple" style="font-size:13px;font-weight:700;margin-bottom:6px">¿Para quién?</div>
+          <p>Usuarios finales y analistas. Describe la funcionalidad que el sistema ofrece y cómo se organiza en componentes de negocio.</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--purple);border-radius:6px 0 0 6px;"></div>
+        </div>
+        <div class="info-card">
+          <div class="c-purple" style="font-size:13px;font-weight:700;margin-bottom:6px">Diagramas usados</div>
+          <p>Diagramas de módulos/subsistemas, diagramas de clases de dominio, relaciones entre entidades.</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--purple);border-radius:6px 0 0 6px;"></div>
+        </div>
+        <div class="info-card">
+          <div class="c-purple" style="font-size:13px;font-weight:700;margin-bottom:6px">Estilo arquitectónico</div>
+          <p>Módulos desacoplados con prefijos de namespace (sec_, cli_, inf_, arr_, cat_, inv_, fac_, conf_, ana_). Cada módulo tiene responsabilidad única.</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--purple);border-radius:6px 0 0 6px;"></div>
+        </div>
+      </div>
+      <!-- RIGHT -->
+      <div class="diagram-box">
+        <div class="diagram-header bg-purple">Módulos del sistema — AlmacenaPro</div>
+        <div class="diagram-body">
+          <div class="uml-grid">
+            <div class="uml-class border-purple">
+              <div class="uml-class-header fill-purple c-purple">sec_ Seguridad</div>
+              <div class="uml-class-body" style="border-color:var(--purple)">
+                <span>+ validarCredenciales()</span>
+                <span>+ asignarRol()</span>
+                <span>+ generarToken()</span>
+              </div>
+            </div>
+            <div class="uml-class border-purple">
+              <div class="uml-class-header fill-purple c-purple">cli_ Clientes</div>
+              <div class="uml-class-body" style="border-color:var(--purple)">
+                <span>+ RUT, razónSocial</span>
+                <span>+ estadoCuenta</span>
+                <span>+ registrarEmpresa()</span>
+              </div>
+            </div>
+            <div class="uml-class border-purple">
+              <div class="uml-class-header fill-purple c-purple">inf_ Infraestructura</div>
+              <div class="uml-class-body" style="border-color:var(--purple)">
+                <span>+ sucursal, pasillo</span>
+                <span>+ metrosCuadrados</span>
+                <span>+ estadoEspacio</span>
+              </div>
+            </div>
+            <div class="uml-class border-purple">
+              <div class="uml-class-header fill-purple c-purple">arr_ Arriendos</div>
+              <div class="uml-class-body" style="border-color:var(--purple)">
+                <span>+ fechaInicio, fechaFin</span>
+                <span>+ estadoContrato</span>
+                <span>+ calcularDisponibilidad()</span>
+              </div>
+            </div>
+            <div class="uml-class border-purple">
+              <div class="uml-class-header fill-purple c-purple">cat_ Catálogo</div>
+              <div class="uml-class-body" style="border-color:var(--purple)">
+                <span>+ codigoSKU</span>
+                <span>+ descripcion, peso</span>
+                <span>+ categoria</span>
+              </div>
+            </div>
+            <div class="uml-class border-purple">
+              <div class="uml-class-header fill-purple c-purple">inv_ Inventario</div>
+              <div class="uml-class-body" style="border-color:var(--purple)">
+                <span>+ tipoMovimiento</span>
+                <span>+ cantidad, timestamp</span>
+                <span>+ calcularStock()</span>
+              </div>
+            </div>
+            <div class="uml-class border-purple">
+              <div class="uml-class-header fill-purple c-purple">fac_ Facturación</div>
+              <div class="uml-class-body" style="border-color:var(--purple)">
+                <span>+ monto, impuestos</span>
+                <span>+ estadoPago</span>
+                <span>+ generarFactura()</span>
+              </div>
+            </div>
+            <div class="uml-class border-purple">
+              <div class="uml-class-header fill-purple c-purple">conf_ Configuración</div>
+              <div class="uml-class-body" style="border-color:var(--purple)">
+                <span>+ ciudades, regiones</span>
+                <span>+ tarifaM2, IVA</span>
+                <span>+ categoriasMaestras</span>
+              </div>
+            </div>
+          </div>
+          <div style="text-align:center;margin-top:10px;font-size:11.5px;color:#94A3B8;font-style:italic">+ ana_ Analítica — módulo de lectura universal (dashboard BI)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ VISTA PROCESOS ═══════════ -->
+  <div id="slide-procesos" class="slide">
+    <div class="slide-header hdr-teal">
+      <h2>Vista 2/4 — Vista de Procesos</h2>
+    </div>
+    <div class="two-col">
+      <!-- LEFT -->
+      <div class="info-stack">
+        <div class="info-card">
+          <div class="c-teal" style="font-size:13px;font-weight:700;margin-bottom:6px">¿Qué muestra?</div>
+          <p>La concurrencia, sincronización y distribución del sistema en tiempo de ejecución: flujo de registro de inventario, generación automática de facturas y autenticación.</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--teal);border-radius:6px 0 0 6px;"></div>
+        </div>
+        <div class="info-card">
+          <div class="c-teal" style="font-size:13px;font-weight:700;margin-bottom:6px">¿Para quién?</div>
+          <p>Integradores y arquitectos de performance. Aborda escalabilidad (500 req/min), tolerancia a fallos y checkpoints transaccionales.</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--teal);border-radius:6px 0 0 6px;"></div>
+        </div>
+        <div class="info-card">
+          <div class="c-teal" style="font-size:13px;font-weight:700;margin-bottom:6px">Conceptos clave</div>
+          <p>Procesos síncronos en cadena, tarea mayor (Cron Job fin de mes), middleware JWT, validaciones cruzadas entre módulos.</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--teal);border-radius:6px 0 0 6px;"></div>
+        </div>
+        <div class="info-card">
+          <div class="c-teal" style="font-size:13px;font-weight:700;margin-bottom:6px">Estilo arquitectónico</div>
+          <p>Cadena de responsabilidad (chain of validation), pipes and filters. Cada módulo valida antes de pasar al siguiente.</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--teal);border-radius:6px 0 0 6px;"></div>
+        </div>
+      </div>
+      <!-- RIGHT -->
+      <div class="diagram-box">
+        <div class="diagram-header bg-teal">Flujo: Registro de movimiento de inventario</div>
+        <div class="diagram-body">
+          <div class="proc-flow">
+
+            <div class="proc-node border-teal" style="background:#E6F5F3">
+              <span style="font-size:11px;font-weight:600;color:var(--teal)">Operario de Bodega</span><br>
+              Escanea código SKU en bodega
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:8px;width:100%;max-width:320px;padding:2px 0">
+              <div class="proc-connector"></div>
+              <span class="proc-label" style="align-self:center">→ solicitud HTTP</span>
+            </div>
+
+            <div class="proc-node border-teal" style="background:#E6F5F3">
+              <span style="font-size:11px;font-weight:600;color:var(--teal)">sec_ Seguridad</span><br>
+              Valida token JWT y rol operario
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:8px;width:100%;max-width:320px;padding:2px 0">
+              <div class="proc-connector"></div>
+              <span class="proc-label" style="align-self:center">→ usuario autenticado</span>
+            </div>
+
+            <div class="proc-node border-teal" style="background:#E6F5F3">
+              <span style="font-size:11px;font-weight:600;color:var(--teal)">arr_ Arriendos</span><br>
+              Verifica contrato vigente en el rack
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:8px;width:100%;max-width:320px;padding:2px 0">
+              <div class="proc-connector"></div>
+              <span class="proc-label" style="align-self:center">→ contrato OK</span>
+            </div>
+
+            <div class="proc-node border-teal" style="background:#E6F5F3">
+              <span style="font-size:11px;font-weight:600;color:var(--teal)">cat_ Catálogo</span><br>
+              Valida que el SKU pertenece al cliente
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:8px;width:100%;max-width:320px;padding:2px 0">
+              <div class="proc-connector"></div>
+              <span class="proc-label" style="align-self:center">→ SKU validado</span>
+            </div>
+
+            <div class="proc-node border-teal" style="background:#E6F5F3">
+              <span style="font-size:11px;font-weight:600;color:var(--teal)">inv_ Inventario</span><br>
+              Registra movimiento de forma inmutable
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ VISTA DESARROLLO ═══════════ -->
+  <div id="slide-desarrollo" class="slide">
+    <div class="slide-header hdr-amber">
+      <h2>Vista 3/4 — Vista de Desarrollo</h2>
+    </div>
+    <div class="two-col">
+      <!-- LEFT -->
+      <div class="info-stack">
+        <div class="info-card">
+          <div class="c-amber" style="font-size:13px;font-weight:700;margin-bottom:6px">¿Qué muestra?</div>
+          <p>La organización estática del código: módulos con prefijos de namespace, sus responsabilidades y las dependencias entre ellos.</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--amber);border-radius:6px 0 0 6px;"></div>
+        </div>
+        <div class="info-card">
+          <div class="c-amber" style="font-size:13px;font-weight:700;margin-bottom:6px">¿Para quién?</div>
+          <p>Desarrolladores. Facilita la asignación de tareas al equipo y garantiza que no existan valores hardcodeados en el código fuente.</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--amber);border-radius:6px 0 0 6px;"></div>
+        </div>
+        <div class="info-card">
+          <div class="c-amber" style="font-size:13px;font-weight:700;margin-bottom:6px">Diagramas usados</div>
+          <p>Diagramas de módulos y subsistemas con relaciones exporta/importa. Prefijos de namespace como contrato de interfaz.</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--amber);border-radius:6px 0 0 6px;"></div>
+        </div>
+        <div class="info-card">
+          <div class="c-amber" style="font-size:13px;font-weight:700;margin-bottom:6px">Estilo arquitectónico</div>
+          <p>Capas (layers): módulos consumidores solo dependen de módulos proveedores. conf_ es el proveedor base, ana_ es el consumidor final.</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--amber);border-radius:6px 0 0 6px;"></div>
+        </div>
+      </div>
+      <!-- RIGHT -->
+      <div class="diagram-box">
+        <div class="diagram-header bg-amber">Capas de módulos — AlmacenaPro</div>
+        <div class="diagram-body">
+          <div class="layer-stack">
+            <div class="layer" style="background:#FFF8E6;border-color:#F5C842;color:#92610A;font-size:14px">
+              Capa 5: ana_ — Analítica / Presentación BI
+            </div>
+            <div class="layer" style="background:#FDF3D0;border-color:#F5C842;color:#92610A">
+              Capa 4: fac_ — Facturación (lógica financiera)
+            </div>
+            <div class="layer" style="background:#FAEAAA;border-color:#E9A830;color:#7A5008;font-weight:700">
+              Capa 3: arr_ · inv_ · cat_ — Servicios del Dominio
+            </div>
+            <div class="layer" style="background:#F5D97A;border-color:#D4941A;color:#6B4105;font-weight:700">
+              Capa 2: sec_ · cli_ · inf_ — Entidades Core
+            </div>
+            <div class="layer" style="background:#E9A830;border-color:#C4881A;color:#fff;font-weight:800;font-size:14px">
+              Capa 1: conf_ — Configuración / Base de datos / Parámetros globales
+            </div>
+          </div>
+          <div class="layer-note">dependencias solo hacia abajo · sin valores hardcodeados</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ VISTA FÍSICA ═══════════ -->
+  <div id="slide-fisica" class="slide">
+    <div class="slide-header hdr-red">
+      <h2>Vista 4/4 — Vista Física</h2>
+    </div>
+    <div class="two-col">
+      <!-- LEFT -->
+      <div class="info-stack">
+        <div class="info-card">
+          <div class="c-red" style="font-size:13px;font-weight:700;margin-bottom:6px">¿Qué muestra?</div>
+          <p>El mapeo del software sobre el hardware: navegadores, app móvil, servidores backend, bases de datos y caché en producción.</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red);border-radius:6px 0 0 6px;"></div>
+        </div>
+        <div class="info-card">
+          <div class="c-red" style="font-size:13px;font-weight:700;margin-bottom:6px">¿Para quién?</div>
+          <p>Ingenieros de sistemas. Aborda disponibilidad, tolerancia a fallos (checkpoints en fac_) y escalabilidad (500 req/min en inv_).</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red);border-radius:6px 0 0 6px;"></div>
+        </div>
+        <div class="info-card">
+          <div class="c-red" style="font-size:13px;font-weight:700;margin-bottom:6px">Diagramas usados</div>
+          <p>Diagramas de despliegue (deployment) con nodos, procesadores y conexiones. Configuraciones flexibles sin cambiar código.</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red);border-radius:6px 0 0 6px;"></div>
+        </div>
+        <div class="info-card">
+          <div class="c-red" style="font-size:13px;font-weight:700;margin-bottom:6px">Aspecto clave</div>
+          <p>La réplica de lectura para ana_ garantiza que las consultas del dashboard no bloqueen las tablas transaccionales (RNF-09).</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--red);border-radius:6px 0 0 6px;"></div>
+        </div>
+      </div>
+      <!-- RIGHT -->
+      <div class="diagram-box">
+        <div class="diagram-header bg-red">Despliegue — AlmacenaPro</div>
+        <div class="diagram-body">
+          <div class="deploy-diagram">
+
+            <div class="internet-label">Internet / HTTPS</div>
+
+            <div class="deploy-row" style="justify-content:space-between;gap:0.75rem;">
+              <div class="deploy-node border-red" style="max-width:none;flex:1">
+                <div class="deploy-node-header fill-red c-red">Web Browser</div>
+                <div class="deploy-node-sub">Admin / Cliente Admin</div>
+              </div>
+              <div class="deploy-node border-red" style="max-width:none;flex:1">
+                <div class="deploy-node-header fill-red c-red">App Móvil / Terminal</div>
+                <div class="deploy-node-sub">Operario de Bodega</div>
+              </div>
+            </div>
+
+            <div class="deploy-connector"></div>
+
+            <div class="deploy-row">
+              <div class="deploy-node border-red" style="max-width:none;flex:1">
+                <div class="deploy-node-header fill-red c-red">Servidor Backend</div>
+                <div class="deploy-node-sub">API REST · Node.js / Python</div>
+                <div class="deploy-node-sub" style="font-size:10.5px">sec_ arr_ cli_ inf_ cat_ inv_ fac_ conf_ ana_</div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;align-items:flex-start;width:100%;">
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                <div class="deploy-connector"></div>
+                <div class="deploy-node border-red" style="width:100%">
+                  <div class="deploy-node-header fill-red c-red">Base de Datos</div>
+                  <div class="deploy-node-sub">PostgreSQL — escritura/lectura</div>
+                </div>
+              </div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                <div class="deploy-connector"></div>
+                <div class="deploy-node border-red" style="width:100%">
+                  <div class="deploy-node-header fill-red c-red">Réplica Lectura</div>
+                  <div class="deploy-node-sub">Analítica / Vistas materializadas</div>
+                </div>
+              </div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;">
+                <div class="deploy-connector"></div>
+                <div class="deploy-node border-red" style="width:100%">
+                  <div class="deploy-node-header fill-red c-red">Caché / Sesiones</div>
+                  <div class="deploy-node-sub">Redis — tokens JWT</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ ESCENARIOS ═══════════ -->
+  <div id="slide-escenarios" class="slide">
+    <div class="slide-header hdr-blue">
+      <h2>Vista +1 — Escenarios (Casos de Uso)</h2>
+    </div>
+    <div class="two-col">
+      <!-- LEFT -->
+      <div class="info-stack">
+        <div class="info-card">
+          <div class="c-blue" style="font-size:13px;font-weight:700;margin-bottom:6px">¿Qué muestra?</div>
+          <p>Las interacciones más importantes del sistema. Conecta y valida las otras cuatro vistas con flujos end-to-end de uso real.</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue);border-radius:6px 0 0 6px;"></div>
+        </div>
+        <div class="info-card">
+          <div class="c-blue" style="font-size:13px;font-weight:700;margin-bottom:6px">¿Para quién?</div>
+          <p>Todos los stakeholders. Es el lenguaje común del sistema: historias de usuario con criterios de aceptación claros y medibles.</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue);border-radius:6px 0 0 6px;"></div>
+        </div>
+        <div class="info-card">
+          <div class="c-blue" style="font-size:13px;font-weight:700;margin-bottom:6px">¿Por qué +1?</div>
+          <p>Es redundante con las otras vistas pero sirve para VALIDAR e ILUSTRAR la arquitectura. Guía para descubrir elementos arquitectónicos y punto de partida para prototipos.</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue);border-radius:6px 0 0 6px;"></div>
+        </div>
+        <div class="info-card">
+          <div class="c-blue" style="font-size:13px;font-weight:700;margin-bottom:6px">Rol en el proceso</div>
+          <p>18 historias de usuario distribuidas en los 9 módulos. Cada historia activa múltiples vistas simultáneamente.</p>
+          <div style="position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--blue);border-radius:6px 0 0 6px;"></div>
+        </div>
+      </div>
+      <!-- RIGHT -->
+      <div class="diagram-box">
+        <div class="diagram-header bg-blue">Escenario: "Registrar entrada de mercadería"</div>
+        <div class="diagram-body">
+          <div class="scenario-steps">
+
+            <div class="scenario-step">
+              <div class="step-num bg-blue">1</div>
+              <div class="step-text">Operario escanea el código SKU del producto con la terminal móvil</div>
+            </div>
+            <div class="step-connector"></div>
+
+            <div class="scenario-step">
+              <div class="step-num bg-blue">2</div>
+              <div class="step-text">Sistema valida token JWT y verifica que el rol sea "Operario de Bodega"</div>
+            </div>
+            <div class="step-connector"></div>
+
+            <div class="scenario-step">
+              <div class="step-num bg-blue">3</div>
+              <div class="step-text">arr_ verifica que el rack objetivo tiene un contrato vigente del cliente dueño del SKU</div>
+            </div>
+            <div class="step-connector"></div>
+
+            <div class="scenario-step">
+              <div class="step-num bg-blue">4</div>
+              <div class="step-text">cat_ valida que el SKU existe y pertenece exclusivamente al cliente — sin cruce de datos</div>
+            </div>
+            <div class="step-connector"></div>
+
+            <div class="scenario-step">
+              <div class="step-num bg-blue">5</div>
+              <div class="step-text">inv_ registra el movimiento de forma inmutable con timestamp, cantidad y operario responsable</div>
+            </div>
+            <div class="step-connector"></div>
+
+            <div class="scenario-step">
+              <div class="step-num bg-blue">6</div>
+              <div class="step-text">Stock calculado dinámicamente: suma(Entradas) − suma(Salidas) visible en tiempo real</div>
+            </div>
+            <div class="step-connector"></div>
+
+            <div class="scenario-step">
+              <div class="step-num bg-blue">7</div>
+              <div class="step-text">ana_ actualiza dashboard de rotación de inventario en réplica de lectura (sin bloqueo)</div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /slides -->
+
+<script>
+const slides = ['overview','logica','procesos','desarrollo','fisica','escenarios'];
+const btnMap = {
+  logica:'btn-logica', procesos:'btn-procesos', desarrollo:'btn-desarrollo',
+  fisica:'btn-fisica', escenarios:'btn-escenarios'
+};
+
+function showSlide(id) {
+  slides.forEach(s => {
+    const el = document.getElementById('slide-' + s);
+    if (el) el.classList.remove('active');
+  });
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const target = document.getElementById('slide-' + id);
+  if (target) target.classList.add('active');
+  const btn = document.getElementById('btn-' + id);
+  if (btn) btn.classList.add('active');
+  document.querySelector('.slides').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Show logica by default
+showSlide('logica');
+</script>
+</body>
+</html>
